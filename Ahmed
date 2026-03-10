@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>STEM VR Experience</title>
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    
+    <script>
+        // Component to handle clicking on the main logo to reveal subject boxes
+        AFRAME.registerComponent('main-logo-handler', {
+            init: function () {
+                this.el.addEventListener('click', () => {
+                    this.el.setAttribute('visible', 'false');
+                    document.querySelector('#biology-box').setAttribute('visible', 'true');
+                    document.querySelector('#chemistry-box').setAttribute('visible', 'true');
+                    document.querySelector('#physics-box').setAttribute('visible', 'true');
+                    document.querySelector('#math-box').setAttribute('visible', 'true');
+                    document.querySelector('#capstone-box').setAttribute('visible', 'true');
+                });
+            }
+        });
+
+        // Component to handle clicking on a subject box to show its info panel
+        AFRAME.registerComponent('subject-box-handler', {
+            schema: {
+                panelId: { type: 'string' }
+            },
+            init: function () {
+                this.el.addEventListener('click', () => {
+                    document.querySelectorAll('.info-panel, .subject-box, #capstone-box').forEach(el => {
+                        if (el) el.setAttribute('visible', 'false');
+                    });
+                    const panel = document.querySelector(this.data.panelId);
+                    if (panel) panel.setAttribute('visible', 'true');
+                });
+            }
+        });
+
+        // Component to handle closing an info panel
+        AFRAME.registerComponent('close-panel-handler', {
+            schema: {
+                panelId: { type: 'string' }
+            },
+            init: function () {
+                this.el.addEventListener('click', () => {
+                    const panel = document.querySelector(this.data.panelId);
+                    if (panel) panel.setAttribute('visible', 'false');
+                    
+                    // Show all subject boxes again
+                    document.querySelector('#biology-box')?.setAttribute('visible', 'true');
+                    document.querySelector('#chemistry-box')?.setAttribute('visible', 'true');
+                    document.querySelector('#physics-box')?.setAttribute('visible', 'true');
+                    document.querySelector('#math-box')?.setAttribute('visible', 'true');
+                    document.querySelector('#capstone-box')?.setAttribute('visible', 'true');
+                });
+            }
+        });
+
+        // Component to switch to the capstone scene
+        AFRAME.registerComponent('capstone-box-handler', {
+            init: function () {
+                this.el.addEventListener('click', () => {
+                    document.querySelector('#main-scene-elements')?.setAttribute('visible', 'false');
+                    document.querySelector('#main-background')?.setAttribute('visible', 'false');
+                    document.querySelector('#capstone-scene-elements')?.setAttribute('visible', 'true');
+                    document.querySelector('#capstone-background')?.setAttribute('visible', 'true');
+                });
+            }
+        });
+
+        // Component for the interactive capstone gift boxes
+        AFRAME.registerComponent('gift-box-handler', {
+            init: function () {
+                this.clicks = 0;
+                const messages = [
+                    "Capstone Project: Click to see an example!",
+                    "Final Project Showcase"
+                ];
+                const media = [
+                    "#project-image-1",
+                    "#stem-logo-final"
+                ];
+
+                this.el.addEventListener('click', () => {
+                    // Hide all media elements
+                    document.querySelectorAll('.capstone-media').forEach(el => {
+                        if (el) el.setAttribute('visible', 'false');
+                    });
+                    
+                    if (this.clicks < media.length) {
+                        const infoText = document.querySelector('#capstone-info-text');
+                        if (infoText) infoText.setAttribute('value', messages[this.clicks]);
+                        
+                        const mediaEl = document.querySelector(media[this.clicks]);
+                        if (mediaEl) mediaEl.setAttribute('visible', 'true');
+                    }
+                    
+                    if (this.clicks === media.length - 1) {
+                        const finalMsg = document.querySelector('#final-message');
+                        if (finalMsg) finalMsg.setAttribute('visible', 'true');
+                    }
+                    
+                    this.clicks++;
+                });
+            }
+        });
+    </script>
+</head>
+<body>
+    <a-scene>
+        <!-- Assets with your FINAL image URLs -->
+        <a-assets>
+            <img id="hall-background" src="https://i.ibb.co/PGLKkbx/IMG-20240303-WA0009.jpg" crossorigin="anonymous">
+            <img id="capstone-hall-background" src="https://i.ibb.co/cSzNRpm/IMG-20240812-WA0003.jpg" crossorigin="anonymous">
+            <img id="main-logo" src="https://i.ibb.co/zH2XMGc/IMG20260302141307.jpg" crossorigin="anonymous">
+            <img id="biology-icon" src="https://i.ibb.co/PzzgFM0/c6f99518-d236-4398-ad4a-162c486c542b-medium.webp" crossorigin="anonymous">
+            <img id="chemistry-icon" src="https://i.ibb.co/k6DyW8Y/pngtree-chemistry-logo-template-png-image-5102780.jpg" crossorigin="anonymous">
+            <img id="physics-icon" src="https://i.ibb.co/pjp3zgx/4bcef56bd9cc0dfdc572111d9b100f25.jpg" crossorigin="anonymous">
+            <img id="math-icon" src="https://i.ibb.co/FL282pj/c8a0aba1b7254235aa602eae0754058c.jpg" crossorigin="anonymous">
+            <img id="capstone-icon" src="https://i.ibb.co/60XRJ2d/319-Lp-Xl-E92-L-AC-UF894-1000-QL80.jpg" crossorigin="anonymous">
+            <img id="gift-icon" src="https://i.ibb.co/q3tyP49/1773096812299.png" crossorigin="anonymous">
+            <img id="project-image-1" src="https://i.ibb.co/5WMLdHR/IMG20260302141246.jpg" crossorigin="anonymous">
+            <img id="stem-logo-final" src="https://i.ibb.co/zH2XMGc/IMG20260302141307.jpg" crossorigin="anonymous">
+        </a-assets>
+
+        <!-- Camera with cursor -->
+        <a-camera>
+            <a-cursor></a-cursor>
+        </a-camera>
+
+        <!-- Backgrounds -->
+        <a-sky id="main-background" src="#hall-background"></a-sky>
+        <a-sky id="capstone-background" src="#capstone-hall-background" visible="false"></a-sky>
+
+        <!-- Main Scene Elements -->
+        <a-entity id="main-scene-elements">
+            <a-image id="main-logo-image" src="#main-logo" width="2" height="2" position="0 2 -4" main-logo-handler></a-image>
+            
+            <a-box id="biology-box" class="subject-box" position="-4 1.5 -6" material="src: #biology-icon" subject-box-handler="panelId: #biology-panel" visible="false"></a-box>
+            <a-box id="chemistry-box" class="subject-box" position="4 1.5 -6" material="src: #chemistry-icon" subject-box-handler="panelId: #chemistry-panel" visible="false"></a-box>
+            <a-box id="physics-box" class="subject-box" position="0 1.5 -8" material="src: #physics-icon" subject-box-handler="panelId: #physics-panel" visible="false"></a-box>
+            <a-box id="math-box" class="subject-box" position="0 4 -6" material="src: #math-icon" subject-box-handler="panelId: #math-panel" visible="false"></a-box>
+            <a-box id="capstone-box" position="0 -1 -5" material="src: #capstone-icon" width="2" height="1" capstone-box-handler visible="false"></a-box>
+
+            <!-- Info Panels -->
+            <a-entity id="biology-panel" class="info-panel" position="0 2 -5" visible="false" geometry="primitive: plane; width: 5; height: 3" material="color: #333; opacity: 0.9">
+                <a-text value="Biology Department" position="-2.3 1.2 0.1" width="4" color="#FFF"></a-text>
+                <a-text value="Definition: The study of life and living organisms." position="-2.3 0.8 0.1" width="4" color="#FFF"></a-text>
+                <a-text value="Career Paths: Doctor, Researcher, Environmental Scientist." position="-2.3 0.4 0.1" width="4" color="#FFF"></a-text>
+                <a-text value="Skills: Analytical, Research, Problem-solving." position="-2.3 0 0.1" width="4" color="#FFF"></a-text>
+                <a-plane position="1 -0.5 0.1" width="2" height="1.5" material="src: #project-image-1"></a-plane>
+                <a-button value="Close" position="2 -1.2 0.1" close-panel-handler="panelId: #biology-panel"></a-button>
+            </a-entity>
+
+            <a-entity id="chemistry-panel" class="info-panel" position="0 2 -5" visible="false" geometry="primitive: plane; width: 5; height: 3" material="color: #333; opacity: 0.9">
+                <a-text value="Chemistry Department" position="-2.3 1.2 0.1" width="4" color="#FFF"></a-text>
+                <a-text value="Definition: The study of matter and its properties." position="-2.3 0.8 0.1" width="4" color="#FFF"></a-text>
+                <a-text value="Career Paths: Chemist, Pharmacist, Materials Scientist." position="-2.3 0.4 0.1" width="4" color="#FFF"></a-text>
+                <a-text value="Skills: Lab work, Analysis, Precision." position="-2.3 0 0.1" width="4" color="#FFF"></a-text>
+                <a-plane position="1 -0.5 0.1" width="2" height="1.5" material="src: #project-image-1"></a-plane>
+                <a-button value="Close" position="2 -1.2 0.1" close-panel-handler="panelId: #chemistry-panel"></a-button>
+            </a-entity>
+
+            <a-entity id="physics-panel" class="info-panel" position="0 2 -5" visible="false" geometry="primitive: plane; width: 5; height: 3" material="color: #333; opacity: 0.9">
+                <a-text value="Physics Department" position="-2.3 1.2 0.1" width="4" color="#FFF"></a-text>
+                <a-text value="Definition: The study of matter, energy, and forces." position="-2.3 0.8 0.1" width="4" color="#FFF"></a-text>
+                <a-text value="Career Paths: Physicist, Engineer, Astronomer." position="-2.3 0.4 0.1" width="4" color="#FFF"></a-text>
+                <a-text value="Skills: Mathematics, Problem-solving, Research." position="-2.3 0 0.1" width="4" color="#FFF"></a-text>
+                <a-plane position="1 -0.5 0.1" width="2" height="1.5" material="src: #project-image-1"></a-plane>
+                <a-button value="Close" position="2 -1.2 0.1" close-panel-handler="panelId: #physics-panel"></a-button>
+            </a-entity>
+
+            <a-entity id="math-panel" class="info-panel" position="0 2 -5" visible="false" geometry="primitive: plane; width: 5; height: 3" material="color: #333; opacity: 0.9">
+                <a-text value="Mathematics Department" position="-2.3 1.2 0.1" width="4" color="#FFF"></a-text>
+                <a-text value="Definition: The study of numbers, quantities, and shapes." position="-2.3 0.8 0.1" width="4" color="#FFF"></a-text>
+                <a-text value="Career Paths: Mathematician, Data Scientist, Actuary." position="-2.3 0.4 0.1" width="4" color="#FFF"></a-text>
+                <a-text value="Skills: Logic, Analysis, Problem-solving." position="-2.3 0 0.1" width="4" color="#FFF"></a-text>
+                <a-plane position="1 -0.5 0.1" width="2" height="1.5" material="src: #project-image-1"></a-plane>
+                <a-button value="Close" position="2 -1.2 0.1" close-panel-handler="panelId: #math-panel"></a-button>
+            </a-entity>
+        </a-entity>
+
+        <!-- Capstone Scene Elements -->
+        <a-entity id="capstone-scene-elements" visible="false">
+            <a-box id="gift-box" position="0 1.5 -4" material="src: #gift-icon" gift-box-handler></a-box>
+            
+            <a-plane width="6" height="4" position="0 2 -8" material="color: #111; opacity: 0.8">
+                <a-text id="capstone-info-text" value="Click the gift box to learn about Capstone Projects!" position="-2.8 1.5 0.1" width="5.5" color="#FFF"></a-text>
+                <a-image class="capstone-media" id="project-image-1" src="#project-image-1" position="0 -0.5 0.1" width="3" height="2" visible="false"></a-image>
+                <a-image class="capstone-media" id="stem-logo-final" src="#stem-logo-final" position="0 0 0.1" width="2" height="2" visible="false"></a-image>
+                
+                <a-entity id="final-message" visible="false">
+                    <a-text value="Hurry up and apply!" position="0 0.5 0.1" align="center" width="6" color="#FFF"></a-text>
+                    <a-text value="The STEM family welcomes you" position="0 -0.5 0.1" align="center" width="5" color="#FFF"></a-text>
+                    <a-text value="We have many more events and surprises!" position="0 -1 0.1" align="center" width="5" color="#FFF"></a-text>
+                </a-entity>
+            </a-plane>
+        </a-entity>
+    </a-scene>
+</body>
+</html>
